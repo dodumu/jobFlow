@@ -83,6 +83,10 @@ func (w *Worker) process(ctx context.Context, job models.AIJob) {
 
 	out, err := safeRun(jobCtx, handler, job)
 	if err != nil {
+
+		if ctx.Err() != nil {
+			log.Printf("ai worker: job %d interrupted by shutdown, will be retried", job.ID)
+		}
 		w.fail(job, err.Error())
 		return
 	}
@@ -90,6 +94,8 @@ func (w *Worker) process(ctx context.Context, job models.AIJob) {
 	if err := database.CompleteAIJob(job.ID, out.Result, out.Model, out.PromptVersion); err != nil {
 		log.Printf("ai worker: %v", err)
 	}
+
+	notifyFinished(job, true)
 }
 
 func (w *Worker) fail(job models.AIJob, message string) {
@@ -98,6 +104,8 @@ func (w *Worker) fail(job models.AIJob, message string) {
 	if err := database.FailAIJob(job.ID, message); err != nil {
 		log.Printf("ai worker: %v", err)
 	}
+
+	notifyFinished(job, false)
 }
 
 // safeRun calls the handler, but turns a panic into an ordinary error so one
