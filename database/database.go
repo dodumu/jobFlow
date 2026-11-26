@@ -246,7 +246,15 @@ func CreateTables() error {
 		FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
 		FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE
 	);
+		CREATE TABLE IF NOT EXISTS job_skills (
+		job_id INTEGER NOT NULL,
+		skill_id INTEGER NOT NULL,
 
+		PRIMARY KEY (job_id, skill_id),
+
+		FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+		FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE
+	);
 	CREATE TABLE IF NOT EXISTS user_preferences (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id INTEGER NOT NULL UNIQUE,

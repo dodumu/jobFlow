@@ -41,7 +41,7 @@ func TestScore(t *testing.T) {
 			required:    []string{"  Go ", "SQL"},
 			have:        []string{"go", "sql"},
 			wantScore:   100,
-			wantMatched: []string{"go", "sql"},
+			wantMatched: []string{"Go", "SQL"}, // changed: capitalised
 		},
 		{
 			name:        "duplicates and blanks are ignored",
@@ -68,7 +68,7 @@ func TestScore(t *testing.T) {
 			required:    []string{"go", "sql", "docker"},
 			have:        []string{"go", "sql"},
 			wantScore:   66,
-			wantMatched: []string{"go", "sql"},
+			wantMatched: []string{"go", "sql"}, // back to lowercase
 			wantMissing: []string{"docker"},
 		},
 	}

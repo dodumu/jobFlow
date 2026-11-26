@@ -2,6 +2,57 @@
 
 <style>
   /* =========================
+     SKILLS AND MATCH
+     ========================= */
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skill-tag {
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .skill-tag.matched {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+  }
+
+  .skill-tag.missing {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  .match-score {
+    margin-bottom: 14px;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .match-group {
+    margin-top: 14px;
+  }
+
+  .match-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* =========================
      JOB DETAILS PAGE
      ========================= */
 
@@ -438,6 +489,56 @@
 
       </section>
 
+
+      <!-- REQUIRED SKILLS -->
+
+      {{if .Skills}}
+      <section class="job-section">
+
+        <h2>
+          Required Skills
+        </h2>
+
+        <div class="skill-tags">
+          {{range .Skills}}<span class="skill-tag">{{.}}</span>{{end}}
+        </div>
+
+      </section>
+      {{end}}
+
+
+      <!-- YOUR MATCH (candidates only) -->
+
+      {{if .ShowMatch}}
+      <section class="job-section">
+
+        <h2>
+          Your Match
+        </h2>
+
+        <div class="match-score">{{.MatchScore}}%</div>
+
+        {{if .MatchedSkills}}
+        <div class="match-group">
+          <span class="match-label">Skills you have</span>
+          <div class="skill-tags">
+            {{range .MatchedSkills}}<span class="skill-tag matched">{{.}}</span>{{end}}
+          </div>
+        </div>
+        {{end}}
+
+        {{if .MissingSkills}}
+        <div class="match-group">
+          <span class="match-label">Skills to work on</span>
+          <div class="skill-tags">
+            {{range .MissingSkills}}<span class="skill-tag missing">{{.}}</span>{{end}}
+          </div>
+        </div>
+        {{end}}
+
+      </section>
+      {{end}}
+
     </main>
 
 
@@ -543,7 +644,7 @@
         {{if eq .Status "open"}}
 
         <form action="/jobs/{{.ID}}/close" method="POST" class="close-job-form">
-{{csrfField}}
+          {{csrfField}}
           <button type="submit" class="close-job-button">
             Close Job
           </button>

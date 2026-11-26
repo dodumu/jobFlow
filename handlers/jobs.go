@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"jobFlow/constants"
 	"jobFlow/database"
+	"jobFlow/matching"
 	"jobFlow/models"
 	"jobFlow/utils"
 	"log"
@@ -110,13 +111,28 @@ func JobDetailsHandler(w http.ResponseWriter, r *http.Request) {
 			canEdit = true
 		}
 	}
-
+	skills, err := database.GetJobSkillNames(job.ID)
+	if err != nil {
+		log.Printf("JobDetailsHandler GetJobSkillNames error: %v", err)
+	}
 	data := models.JobDetailsData{
 		Job:      job,
 		CanEdit:  canEdit,
 		UserRole: user.Role,
+		Skills:   skills,
 	}
-
+	if user.Role == constants.RoleIndividual && len(skills) > 0 {
+		mine, err := database.GetUserSkillNames(userID)
+		if err != nil {
+			log.Printf("JobDetailsHandler GetUserSkillNames error: %v", err)
+		} else {
+			result := matching.Score(skills, mine)
+			data.ShowMatch = true
+			data.MatchScore = result.Score
+			data.MatchedSkills = result.Matched
+			data.MissingSkills = result.Missing
+		}
+	}
 	if err := utils.RenderTemplate(w, r, "job.html", data); err != nil {
 		log.Printf(
 			"JobDetailsHandler RenderTemplate job.html error: %v",
@@ -168,6 +184,10 @@ func CreateJobHandler(w http.ResponseWriter, r *http.Request) {
 		salaryMin := strings.TrimSpace(r.FormValue("salary_min"))
 		salaryMax := strings.TrimSpace(r.FormValue("salary_max"))
 		deadlineStr := strings.TrimSpace(r.FormValue("deadline"))
+		skills, err := utils.ParseSkills(r.FormValue("skills"))
+		if err != nil {
+			RenderError(w, r, http.StatusBadRequest, "Invalid Skills", err.Error())
+		}
 
 		if title == "" ||
 			description == "" ||
@@ -255,6 +275,11 @@ func CreateJobHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if err := database.SetJobSkills(newJob, skills); err != nil {
+			log.Printf("CreateJobHandler SetJobSkills error: %v", err)
+			serverError(w, r, "The job was created, but its skills could ot be saved. Please edite the job and try againg")
+		}
+
 		http.Redirect(
 			w,
 			r,
@@ -318,17 +343,21 @@ func EditJobHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == http.MethodGet {
-		// funcMap := template.FuncMap{
-		// 	"formatDate": func(t time.Time) string {
-		// 		return t.Format("2006-01-02")
-		// 	},
-		// }
-
-		err = utils.RenderTemplate(w, r, "edit-job.html", job)
+		names, err := database.GetJobSkillNames(job.ID)
 		if err != nil {
-			log.Printf(
-				"ApplicationHandler RenderTemplate edit-job.html error: %v",
-				err)
+			log.Printf("EditJobHandler GetJobSkillNames error: %v", err)
+		}
+
+		data := struct {
+			models.Job
+			SkillsText string
+		}{
+			Job:        job,
+			SkillsText: strings.Join(names, ", "),
+		}
+
+		if err := utils.RenderTemplate(w, r, "edit-job.html", data); err != nil {
+			log.Printf("EditJobHandler RenderTemplate edit-job.html errror: %v", err)
 		}
 		return
 	}
@@ -341,6 +370,10 @@ func EditJobHandler(w http.ResponseWriter, r *http.Request) {
 		salaryMin := strings.TrimSpace(r.FormValue("salary_min"))
 		salaryMax := strings.TrimSpace(r.FormValue("salary_max"))
 		deadlineStr := strings.TrimSpace(r.FormValue("deadline"))
+		skills, err := utils.ParseSkills(r.FormValue("skills"))
+		if err != nil {
+			RenderError(w, r, http.StatusBadRequest, "invalid skills", err.Error())
+		}
 
 		if title == "" ||
 			description == "" ||
@@ -421,6 +454,11 @@ func EditJobHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		if err := database.SetJobSkills(job.ID, skills); err != nil {
+			log.Printf("EditJobHandler SetJobSkills error: %v", err)
+			serverError(w, r, "The Job was updated, but its skill could not be saved. Please edit the job and try again")
+			return
+		}
 		http.Redirect(
 			w,
 			r,

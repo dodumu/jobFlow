@@ -31,6 +31,12 @@ type JobDetailsData struct {
 	Job
 	CanEdit  bool
 	UserRole string
+
+	Skills        []string // skills the job requires
+	ShowMatch     bool     // true only for candidates, on jobs that list skills
+	MatchScore    int
+	MatchedSkills []string
+	MissingSkills []string
 }
 
 func (j Job) DeadlinePassed(now time.Time) bool {

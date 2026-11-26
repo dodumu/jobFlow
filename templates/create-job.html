@@ -271,7 +271,7 @@
 <div class="job-form-card">
 
   <form action="/jobs/create" method="POST">
-{{csrfField}}
+    {{csrfField}}
 
     <!-- =========================
          BASIC INFORMATION
@@ -295,13 +295,7 @@
             Company ID
           </label>
 
-          <input
-            type="text"
-            id="company_id"
-            name="company_id"
-            value="{{.CompanyID}}"
-            readonly
-          />
+          <input type="text" id="company_id" name="company_id" value="{{.CompanyID}}" readonly />
 
           <span class="form-help">
             This company ID is assigned to your account and cannot be changed.
@@ -318,13 +312,7 @@
             Job Title <span class="required">*</span>
           </label>
 
-          <input
-            type="text"
-            id="title"
-            name="title"
-            placeholder="e.g. Backend Go Developer"
-            required
-          />
+          <input type="text" id="title" name="title" placeholder="e.g. Backend Go Developer" required />
 
         </div>
 
@@ -337,13 +325,23 @@
             Location <span class="required">*</span>
           </label>
 
-          <input
-            type="text"
-            id="location"
-            name="location"
-            placeholder="e.g. Lagos, Nigeria"
-            required
-          />
+          <input type="text" id="location" name="location" placeholder="e.g. Lagos, Nigeria" required />
+
+        </div>
+
+        <!-- REQUIRED SKILLS -->
+
+        <div class="form-group">
+
+          <label for="skills">
+            Required Skills
+          </label>
+
+          <input type="text" id="skills" name="skills" placeholder="e.g. Go, SQL, Docker" />
+
+          <span class="form-help">
+            Separate skills with commas. Candidates are matched against this list.
+          </span>
 
         </div>
 
@@ -356,11 +354,7 @@
             Employment Type <span class="required">*</span>
           </label>
 
-          <select
-            id="employment_type"
-            name="employment_type"
-            required
-          >
+          <select id="employment_type" name="employment_type" required>
 
             <option value="">
               Select employment type
@@ -413,12 +407,9 @@
           Description <span class="required">*</span>
         </label>
 
-        <textarea
-          id="description"
-          name="description"
+        <textarea id="description" name="description"
           placeholder="Describe the role, responsibilities, and what the successful candidate will work on..."
-          required
-        ></textarea>
+          required></textarea>
 
       </div>
 
@@ -443,13 +434,9 @@
           Requirements <span class="required">*</span>
         </label>
 
-        <textarea
-          id="requirements"
-          name="requirements"
-          class="requirements"
+        <textarea id="requirements" name="requirements" class="requirements"
           placeholder="e.g.&#10;- 2+ years of Go experience&#10;- Experience with SQL databases&#10;- Understanding of REST APIs&#10;- Good communication skills"
-          required
-        ></textarea>
+          required></textarea>
 
         <span class="form-help">
           You can separate multiple requirements using line breaks.
@@ -484,15 +471,7 @@
 
             <span>₦</span>
 
-            <input
-              type="number"
-              id="salary_min"
-              name="salary_min"
-              min="0"
-              step="1"
-              placeholder="0"
-              required
-            />
+            <input type="number" id="salary_min" name="salary_min" min="0" step="1" placeholder="0" required />
 
           </div>
 
@@ -509,15 +488,7 @@
 
             <span>₦</span>
 
-            <input
-              type="number"
-              id="salary_max"
-              name="salary_max"
-              min="0"
-              step="1"
-              placeholder="0"
-              required
-            />
+            <input type="number" id="salary_max" name="salary_max" min="0" step="1" placeholder="0" required />
 
           </div>
 
@@ -546,12 +517,7 @@
           Deadline <span class="required">*</span>
         </label>
 
-        <input
-          type="date"
-          id="deadline"
-          name="deadline"
-          required
-        />
+        <input type="date" id="deadline" name="deadline" required />
 
         <span class="form-help">
           Candidates will not be able to apply after this date.
@@ -578,10 +544,7 @@
           Cancel
         </a>
 
-        <button
-          type="submit"
-          class="btn-primary"
-        >
+        <button type="submit" class="btn-primary">
           Publish Job
         </button>
 

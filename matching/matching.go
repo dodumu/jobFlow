@@ -8,40 +8,41 @@ type Result struct {
 	Missing []string
 }
 
-func normalize(skills []string) []string {
-	seen := make(map[string]bool)
-	var cleaned []string
-
-	for _, skill := range skills {
-		skill = strings.ToLower(strings.TrimSpace(skill))
-		if skill == "" || seen[skill] {
-			continue
-		}
-		seen[skill] = true
-		cleaned = append(cleaned, skill)
-	}
-	return cleaned
+func key(skill string) string {
+	return strings.ToLower(strings.TrimSpace(skill))
 }
 
 func Score(required, have []string) Result {
-	requiredSkills := normalize(required)
 
 	haveSet := make(map[string]bool)
-	for _, skill := range normalize(have) {
-		haveSet[skill] = true
-	}
-
-	var result Result
-	for _, skill := range requiredSkills {
-		if haveSet[skill] {
-			result.Matched = append(result.Matched, skill)
-		} else {
-			result.Missing = append(result.Missing, skill)
+	for _, skill := range have {
+		if k := key(skill); k != "" {
+			haveSet[k] = true
 		}
 	}
 
-	if len(requiredSkills) > 0 {
-		result.Score = len(result.Matched) * 100 / len(requiredSkills)
+	var result Result
+	seen := make(map[string]bool)
+
+	total := 0
+
+	for _, raw := range required {
+		k := key(raw)
+		if k == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		total++
+
+		name := strings.TrimSpace(raw)
+		if haveSet[k] {
+			result.Matched = append(result.Matched, name)
+		} else {
+			result.Missing = append(result.Missing, name)
+		}
+	}
+	if total > 0 {
+		result.Score = len(result.Matched) * 100 / total
 	}
 	return result
 }
