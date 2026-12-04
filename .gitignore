@@ -3,7 +3,7 @@
 .env.*
 
 # Keep the example configuration
-!.env.example
+
 
 # Local database files
 *.db
